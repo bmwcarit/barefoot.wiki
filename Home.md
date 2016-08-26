@@ -397,7 +397,7 @@ cd util/monitor && npm install && cd ../..
   ```
   ... and start:
   ``` bash
-node util/monitor/monitor.js 127.0.0.1 1235
+node util/monitor/monitor.js 3000 127.0.0.1 1235
   ```
 
 5. Test setup with provided sample data.
