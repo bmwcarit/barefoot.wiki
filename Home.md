@@ -52,13 +52,14 @@ root@acef54deeedb# bash /mnt/map/osm/import.sh <osm> <database> <user> <password
 Some basic Docker commands for container administration:
 
 - Start/stop container:
-  ``` bash
+
+```bash
 sudo docker start <container>
 sudo docker stop <container>
-   ```
+```
 
 - Attach to container (for maintenance):
-  ``` bash
+```bash
 sudo docker attach <container>
 root@acef54deeedb# sudo -u postgres psql -d <database>
 psql (9.3.5)
@@ -66,12 +67,13 @@ Type "help" for help.
 
 <database>=# \q
 root@acef54deeedb#
-  ```
-  _Note: To detach the interactive shell from a running container without stopping it, use the escape sequence Ctrl-p + Ctrl-q._
+```
+
+_Note: To detach the interactive shell from a running container without stopping it, use the escape sequence Ctrl-p + Ctrl-q._
 
 - Execute commands on container (e.g. a shell for maintenance):
 
-  ``` bash
+```bash
 sudo docker exec -it <container> /bin/bash
 root@acef54deeedb# sudo -u postgres psql -d <database>
 psql (9.3.5)
@@ -79,15 +81,17 @@ Type "help" for help.
 
 <database>=# \q
 root@acef54deeedb# exit
-  ```
-  _Note: Here, shell can be closed and container doesn't stop._
+```
+
+_Note: Here, shell can be closed and container doesn't stop._
 
 - List containers:
-  ``` bash
+
+```bash
 $ sudo docker ps -a
 CONTAINER ID        IMAGE                     COMMAND                CREATED             STATUS              PORTS                      NAMES
 acef54deeedb        barefoot-map              /bin/sh -c 'service    3 minutes ago       Up 2 seconds        0.0.0.0:5432->5432/tcp     <container>
-  ```
+```
   
 #### Whitebox: PostgreSQL/PostGIS
 
@@ -105,45 +109,45 @@ _Note: A manually PostgreSQL/PostGIS database setup is no longer a supported app
 
 2. Setup the database and include extensions.
 
-  ``` bash
+```bash
 createdb -h <host> -p <port> -U <user> <database>
 psql -h <host> -p <port> -U <user> -d <database> -c "CREATE EXTENSION postgis;"
 psql -h <host> -p <port> -U <user> -d <database> -c "CREATE EXTENSION hstore;"
-  ```
+```
 
 3. Import the OSM data.
 
   1. Download and set up OSM database schema.
 
-    ``` bash
-psql -h <host> -p <port> -U <user> -d <database> -f map/osm/pgsnapshot_schema_0.6.sql
-    ```
+  ```bash
+  psql -h <host> -p <port> -U <user> -d <database> -f map/osm/pgsnapshot_schema_0.6.sql
+  ```
 
   2.  Import OSM extract with Osmosis.
 
-    ``` bash
-osmosis --read-pbf file=<osm.pbf-file> --write-pgsql host=<host>:<port> user=<user> database=<database> password=<password>
-    ```
+   ```bash
+   osmosis --read-pbf file=<osm.pbf-file> --write-pgsql host=<host>:<port> user=<user> database=<database> password=<password>
+   ```
 
-     __Note:__ It may be necessary to define a temporary directory for use by Osmosis, e.g. if Osmosis stops with error 'No space left on device'. To do so, run the following commands beforehand:
+   __Note:__ It may be necessary to define a temporary directory for use by Osmosis, e.g. if Osmosis stops with error 'No space left on device'. To do so, run the following commands beforehand:
 
-     ``` bash
-JAVACMD_OPTIONS=-Djava.io.tmpdir=<path-to-tmp-dir>
-export JAVACMD_OPTIONS
-     ```
+   ```bash
+   JAVACMD_OPTIONS=-Djava.io.tmpdir=<path-to-tmp-dir>
+   export JAVACMD_OPTIONS
+   ```
 
 4. Extract OSM ways in intermediate table.
 
   Import of OSM extract can be usually run in slim mode, which creates table `<ways-table>` in a single query:
 
-  ``` bash
-map/tools/osm2ways --host <host> --port <port> --database <database> --table <ways-table> --user <user> --slim
+  ```bash
+  map/tools/osm2ways --host <host> --port <port> --database <database> --table <ways-table> --user <user> --slim
   ```
 
   If memory is not sufficiently available, normal mode should be used, which requires a prefix `<prefix>` for temporary tables, which prevents overwriting of existing tables:
 
-  ``` bash
-map/tools/osm2ways --host <host> --port <port> --database <database> --table <ways-table> --user <user> --prefix <prefix>
+  ```bash
+  map/tools/osm2ways --host <host> --port <port> --database <database> --table <ways-table> --user <user> --prefix <prefix>
   ```
   _Note: To see SQL commands without being executed, use option `--printonly`._
 
@@ -151,8 +155,8 @@ map/tools/osm2ways --host <host> --port <port> --database <database> --table <wa
 
   Transform ways `<ways-table>` into routing ways `<bfmap-table>`. A road type configuration `<config>` must be provided by its path and it must describe (in some JSON format) all road types to be imported. An example for roads of motorized vehicles is included at `map/tools/road-types.json`.
 
-  ``` bash
-map/tools/ways2bfmap --source-host <host> --source-port <port> --source-database <host> --source-table <ways-table> --source-user <user> --target-host <host> --target-port <port> --target-database <database> --target-table <bfmap-ways> --target-user <user> --config <config>
+  ```bash
+   map/tools/ways2bfmap --source-host <host> --source-port <port> --source-database <host> --source-table <ways-table> --source-user <user> --target-host <host> --target-port <port> --target-database <database> --target-table <bfmap-ways> --target-user <user> --config <config>
   ```
 
   _Note: To see SQL commands without being executed, use option `--printonly`_
